@@ -6,6 +6,36 @@ import { useLanguage } from "../context/LanguageContext";
 import { useNotifications } from "../context/NotificationContext";
 import { useShop } from "../context/ShopContext";
 
+const UAE_CITIES = [
+  "Abu Dhabi",
+  "Ajman",
+  "Al Ain",
+  "Al Dhaid",
+  "Al Jazirah Al Hamra",
+  "Al Madam",
+  "Al Rams",
+  "Al Sila",
+  "Dibba Al-Fujairah",
+  "Dibba Al-Hisn",
+  "Dubai",
+  "Falaj Al Mualla",
+  "Fujairah",
+  "Ghayathi",
+  "Hatta",
+  "Jebel Ali",
+  "Kalba",
+  "Khor Fakkan",
+  "Liwa",
+  "Madinat Zayed",
+  "Masafi",
+  "Mirfa",
+  "Mleiha",
+  "Ras Al Khaimah",
+  "Ruwais",
+  "Sharjah",
+  "Umm Al Quwain",
+];
+
 function ProfilePage() {
   const { t } = useLanguage();
   const { accessToken, user, isAuthenticated, isSessionLoading, setUser, refreshSessionData } = useShop();
@@ -143,7 +173,14 @@ function ProfilePage() {
           </label>
           <label className="auth-form__wide">
             {t("phone")}
-            <input value={profileForm.phone} onChange={(event) => setProfileForm({ ...profileForm, phone: event.target.value })} />
+            <input
+              value={profileForm.phone}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, phone: event.target.value.replace(/\D/g, "") })
+              }
+            />
           </label>
           <button type="submit" className="solid-button auth-form__wide" disabled={isSavingProfile} aria-busy={isSavingProfile}>
             {isSavingProfile ? "Saving..." : t("saveProfile")}
@@ -188,11 +225,28 @@ function ProfilePage() {
           </label>
           <label>
             {t("phone")}
-            <input value={addressForm.phone} onChange={(event) => setAddressForm({ ...addressForm, phone: event.target.value })} required />
+            <input
+              value={addressForm.phone}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              onChange={(event) =>
+                setAddressForm({ ...addressForm, phone: event.target.value.replace(/\D/g, "") })
+              }
+              required
+            />
           </label>
           <label>
             {t("city")}
-            <input value={addressForm.city} onChange={(event) => setAddressForm({ ...addressForm, city: event.target.value })} required />
+            <select
+              value={addressForm.city}
+              onChange={(event) => setAddressForm({ ...addressForm, city: event.target.value })}
+              required
+            >
+              <option value="" disabled>{t("city")}</option>
+              {UAE_CITIES.map((city) => (
+                <option key={city} value={city}>{city}</option>
+              ))}
+            </select>
           </label>
           <label className="auth-form__wide">
             {t("addressLine1")}

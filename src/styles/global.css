@@ -990,7 +990,8 @@ main {
   font-size: 0.82rem;
 }
 
-.auth-form input {
+.auth-form input,
+.auth-form select {
   padding: 8px 10px;
   border-radius: 12px;
   border: 1px solid var(--line);
@@ -2807,7 +2808,8 @@ html[dir="rtl"] .cart-list__actions > * + * {
   font-size: 0.82rem;
 }
 
-.profile-panel .auth-form input {
+.profile-panel .auth-form input,
+.profile-panel .auth-form select {
   padding: 8px 11px;
   font-size: 0.84rem;
 }
