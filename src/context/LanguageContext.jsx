@@ -80,7 +80,8 @@ const baseTranslations = {
   confirmOrder: "Confirm Your Order",
   checkoutMessage: "Select your shipping address and payment method before placing the order.",
   shippingAddress: "Shipping Address",
-  noSavedAddress: "No saved address yet. Please add one from your profile.",
+  noSavedAddress: "Please add an address from your profile to continue with checkout.",
+  addressNotFound: "Address not found",
   paymentMethod: "Payment Method",
   stripeCard: "Pay via debit / credit card",
   stripeNote: "Backend support exists, but it needs real Stripe configuration to complete live card flow.",
@@ -268,7 +269,7 @@ const baseTranslations = {
 };
 
 const STORAGE_KEY = "nr-language";
-const CACHE_PREFIX = "nr-language-cache-v8-";
+const CACHE_PREFIX = "nr-language-cache-v9-";
 const LANGUAGE_VERSION_KEY = "nr-language-version";
 const LANGUAGE_VERSION = "7";
 const DEFAULT_LANGUAGE = "ar";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { addAddress, removeAddress, updateProfile } from "../api/users";
 import { LoadingState } from "../components/LoadingState";
 import { useLanguage } from "../context/LanguageContext";
@@ -40,6 +40,8 @@ function ProfilePage() {
   const { t } = useLanguage();
   const { accessToken, user, isAuthenticated, isSessionLoading, setUser, refreshSessionData } = useShop();
   const { notify } = useNotifications();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || "",
     lastName: user?.lastName || "",
@@ -116,6 +118,10 @@ function ProfilePage() {
       await refreshSessionData();
       setMessage(t("addressAddedSuccess"));
       notify({ type: "success", message: t("addressAddedSuccess") });
+      if (location.state?.returnTo) {
+        navigate(location.state.returnTo, { replace: true });
+        return;
+      }
       setAddressForm({
         label: "",
         fullName: `${profileForm.firstName} ${profileForm.lastName}`.trim(),

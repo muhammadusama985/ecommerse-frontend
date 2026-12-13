@@ -50,10 +50,11 @@ function CheckoutView({
     (quote?.totalAmount ?? Number(cart?.total || cart?.subtotal || 0) + Number(shippingCharge || 0)).toFixed(2),
   );
   const shippingCurrency = quote?.currency || "AED";
+  const hasAddress = addresses.length > 0;
 
   // Payment is impossible until the delivery charge has been calculated and
   // folded into the amount, so the button is locked for the whole pricing step.
-  const isShippingPending = shippingState === "loading" || shippingState === "idle";
+  const isShippingPending = hasAddress && (shippingState === "loading" || shippingState === "idle");
   const isSubmitDisabled =
     !canCheckout ||
     !selectedAddressId ||
@@ -63,15 +64,17 @@ function CheckoutView({
     shippingState !== "ready" ||
     (paymentMethod === "stripe" && (!isStripeReady || !clientSecret || !isStripeFormComplete));
 
-  const submitLabel = isSubmitting
-    ? "Processing payment..."
-    : isLoadingShipping || shippingState === "idle"
-      ? t("calculatingDelivery")
-      : isCreatingIntent
-        ? "Preparing secure payment..."
-        : shippingState === "error"
-          ? "Delivery charge unavailable"
-          : "Pay & Place Order";
+  const submitLabel = !hasAddress
+    ? t("addressNotFound")
+    : isSubmitting
+      ? "Processing payment..."
+      : isLoadingShipping || shippingState === "idle"
+        ? t("calculatingDelivery")
+        : isCreatingIntent
+          ? "Preparing secure payment..."
+          : shippingState === "error"
+            ? "Delivery charge unavailable"
+            : "Pay & Place Order";
 
   return (
     <section className="checkout-page">
@@ -116,9 +119,14 @@ function CheckoutView({
                   ))}
                 </div>
               ) : (
-                <p className="checkout-note">
-                  {t("noSavedAddress")} <Link to="/profile">{t("profile")}</Link>.
-                </p>
+                <>
+                  <p className="checkout-note">
+                    <strong>{t("addressNotFound")}.</strong> {t("noSavedAddress")}
+                  </p>
+                  <Link to="/profile" state={{ returnTo: "/checkout" }} className="solid-button">
+                    {t("addAddress")}
+                  </Link>
+                </>
               )}
             </div>
 
@@ -133,7 +141,12 @@ function CheckoutView({
 
               <div className="shipping-quote" data-state={shippingState}>
                 <div className="shipping-quote__icon" aria-hidden="true">
-                  {shippingState === "ready" ? (
+                  {!hasAddress ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 8v5M12 16h.01" />
+                    </svg>
+                  ) : shippingState === "ready" ? (
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M20 6 9 17l-5-5" />
                     </svg>
@@ -147,7 +160,12 @@ function CheckoutView({
                   )}
                 </div>
                 <div className="shipping-quote__body">
-                  {shippingState === "ready" ? (
+                  {!hasAddress ? (
+                    <>
+                      <strong>{t("addressNotFound")}</strong>
+                      <p>{t("noSavedAddress")}</p>
+                    </>
+                  ) : shippingState === "ready" ? (
                     <>
                       <strong>Delivery charges calculated</strong>
                       <p>
@@ -256,9 +274,11 @@ function CheckoutView({
               <div className={isShippingPending ? "is-pending" : ""}>
                 <span>Delivery</span>
                 <strong>
-                  {isShippingPending
-                    ? "Calculating..."
-                    : `${shippingCurrency} ${shippingCharge.toFixed(2)}`}
+                  {!hasAddress
+                    ? t("addressNotFound")
+                    : isShippingPending
+                      ? "Calculating..."
+                      : `${shippingCurrency} ${shippingCharge.toFixed(2)}`}
                 </strong>
               </div>
               <div className="cart-summary__total">
